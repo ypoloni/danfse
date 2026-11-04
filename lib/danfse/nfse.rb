@@ -68,15 +68,41 @@ module Danfse
       raise InvalidXml, error.message
     end
 
-    def chave = text("@Id").delete_prefix("NFS")
-    def numero = display(text("nNFSe"))
-    def competencia = Formatters.data(text("#{DPS}/dCompet"))
-    def emissao_nfse = Formatters.data_hora(text("dhProc"))
-    def numero_dps = display(text("#{DPS}/nDPS"))
-    def serie_dps = display(text("#{DPS}/serie"))
-    def emissao_dps = Formatters.data_hora(text("#{DPS}/dhEmi"))
-    def emitente = description(:tp_emit, text("#{DPS}/tpEmit"))
-    def situacao_nfse = description(:c_stat, text("cStat"), 37)
+    def chave
+      text("@Id").delete_prefix("NFS")
+    end
+
+    def numero
+      display(text("nNFSe"))
+    end
+
+    def competencia
+      Formatters.data(text("#{DPS}/dCompet"))
+    end
+
+    def emissao_nfse
+      Formatters.data_hora(text("dhProc"))
+    end
+
+    def numero_dps
+      display(text("#{DPS}/nDPS"))
+    end
+
+    def serie_dps
+      display(text("#{DPS}/serie"))
+    end
+
+    def emissao_dps
+      Formatters.data_hora(text("#{DPS}/dhEmi"))
+    end
+
+    def emitente
+      description(:tp_emit, text("#{DPS}/tpEmit"))
+    end
+
+    def situacao_nfse
+      description(:c_stat, text("cStat"), 37)
+    end
 
     def finalidade
       description(:fin_nfse, text("#{DPS}/finNFSe") || text("#{DPS}/IBSCBS/finNFSe"), 37)
@@ -88,11 +114,25 @@ module Danfse
       "Município: #{join_fields(text('xLocEmi'), text('emit/enderNac/UF'))}"
     end
 
-    def ambiente_gerador = "Ambiente Gerador: #{description(:amb_ger, text('ambGer'))}"
-    def tipo_ambiente = "Tipo de Ambiente: #{description(:tp_amb, text("#{DPS}/tpAmb"))}"
-    def homologacao? = text("#{DPS}/tpAmb") == "2"
-    def qr_url = "https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=#{chave}"
-    def canhoto_numero_chave = "#{numero} / #{chave}"
+    def ambiente_gerador
+       "Ambiente Gerador: #{description(:amb_ger, text('ambGer'))}"
+    end
+
+    def tipo_ambiente
+       "Tipo de Ambiente: #{description(:tp_amb, text("#{DPS}/tpAmb"))}"
+    end
+
+    def homologacao?
+       text("#{DPS}/tpAmb") == "2"
+    end
+
+    def qr_url
+       "https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=#{chave}"
+    end
+
+    def canhoto_numero_chave
+       "#{numero} / #{chave}"
+    end
 
     def prestador
       provider = @info.at_xpath("#{DPS}/prest")
@@ -106,22 +146,37 @@ module Danfse
       person(provider, same_document ? issuer : nil)
     end
 
-    def tomador = person(@info.at_xpath("#{DPS}/toma"))
-    def destinatario = person(@info.at_xpath("#{DPS}/IBSCBS/dest"))
-    def intermediario = person(@info.at_xpath("#{DPS}/interm"))
+    def tomador
+      person(@info.at_xpath("#{DPS}/toma"))
+    end
+
+    def destinatario
+      person(@info.at_xpath("#{DPS}/IBSCBS/dest"))
+    end
+
+    def intermediario
+      person(@info.at_xpath("#{DPS}/interm"))
+    end
 
     def destinatario_proprio_tomador?
       text("#{DPS}/IBSCBS/indDest") == "0" && destinatario.nil? && !tomador.nil?
     end
 
-    def prestador_simples = description(:op_simp_nac, text("#{DPS}/prest/regTrib/opSimpNac"), 37)
-    def prestador_regime_sn = description(:reg_ap_trib_sn, text("#{DPS}/prest/regTrib/regApTribSN"), 77)
+    def prestador_simples
+      description(:op_simp_nac, text("#{DPS}/prest/regTrib/opSimpNac"), 37)
+    end
+
+    def prestador_regime_sn
+      description(:reg_ap_trib_sn, text("#{DPS}/prest/regTrib/regApTribSN"), 77)
+    end
 
     def codigo_tributacao
       Formatters.codigo_tributacao(text("#{DPS}/serv/cServ/cTribNac"), text("#{DPS}/serv/cServ/cTribMun"))
     end
 
-    def nbs = Formatters.nbs(text("#{DPS}/serv/cServ/cNBS"))
+    def nbs 
+      Formatters.nbs(text("#{DPS}/serv/cServ/cNBS"))
+    end
 
     def local_prestacao
       country = text("#{DPS}/serv/locPrest/cPaisPrestacao")
@@ -130,23 +185,41 @@ module Danfse
       location(text("xLocPrestacao"), text("#{DPS}/serv/locPrest/cLocPrestacao"))
     end
 
-    def descricao_tributacao = Formatters.truncar(text("xTribMun") || text("xTribNac"), 167)
-    def descricao_servico = Formatters.truncar(text("#{DPS}/serv/cServ/xDescServ"), 1297)
+    def descricao_tributacao 
+      Formatters.truncar(text("xTribMun") || text("xTribNac"), 167)
+    end
+
+    def descricao_servico 
+      Formatters.truncar(text("#{DPS}/serv/cServ/xDescServ"), 1297)
+    end
 
     def issqn_incide?
       !Tables.nao_incidencia_issqn?(text("#{MUNICIPAL}/tribISSQN"), versao: @version)
     end
 
-    def tributacao_issqn = description(:trib_issqn, text("#{MUNICIPAL}/tribISSQN"))
+    def tributacao_issqn 
+      description(:trib_issqn, text("#{MUNICIPAL}/tribISSQN"))
+    end
 
     def local_incidencia_issqn
       location(text("xLocIncid"), text("cLocIncid"), text("#{MUNICIPAL}/cPaisResult"))
     end
 
-    def regime_especial = description(:reg_esp_trib, text("#{DPS}/prest/regTrib/regEspTrib"))
-    def tipo_imunidade = description(:tp_imunidade, text("#{MUNICIPAL}/tpImunidade"), 37)
-    def suspensao = description(:tp_susp, text("#{MUNICIPAL}/exigSusp/tpSusp"), 37)
-    def processo_suspensao = display(text("#{MUNICIPAL}/exigSusp/nProcesso"))
+    def regime_especial
+      description(:reg_esp_trib, text("#{DPS}/prest/regTrib/regEspTrib"))
+    end
+
+    def tipo_imunidade
+      description(:tp_imunidade, text("#{MUNICIPAL}/tpImunidade"), 37)
+    end
+
+    def suspensao
+      description(:tp_susp, text("#{MUNICIPAL}/exigSusp/tpSusp"), 37)
+    end
+
+    def processo_suspensao
+      display(text("#{MUNICIPAL}/exigSusp/nProcesso"))
+    end
 
     def beneficio_municipal
       description(:tp_bm, text("valores/tpBM") || text("#{MUNICIPAL}/BM/tpBM"))
@@ -161,7 +234,9 @@ module Danfse
       Formatters.moeda(explicit || sum(text("valores/vCalcDR"), text("#{IBS_VALUES}/vCalcReeRepRes")))
     end
 
-    def retencao_issqn = description(:tp_ret_issqn, text("#{MUNICIPAL}/tpRetISSQN"))
+    def retencao_issqn 
+      description(:tp_ret_issqn, text("#{MUNICIPAL}/tpRetISSQN"))
+    end
 
     def linha_regime_vazia?
       ["#{DPS}/prest/regTrib/regEspTrib", "#{MUNICIPAL}/tpImunidade",
@@ -184,9 +259,17 @@ module Danfse
       Formatters.moeda(amount)
     end
 
-    def pis_proprio = Formatters.moeda(retained_taxes.include?(:pis) ? "0" : text("#{PIS_COFINS}/vPis"))
-    def cofins_proprio = Formatters.moeda(retained_taxes.include?(:cofins) ? "0" : text("#{PIS_COFINS}/vCofins"))
-    def descricao_contribuicoes_retidas = description(:tp_ret_pis_cofins, text("#{PIS_COFINS}/tpRetPisCofins"))
+    def pis_proprio
+      Formatters.moeda(retained_taxes.include?(:pis) ? "0" : text("#{PIS_COFINS}/vPis"))
+    end
+
+    def cofins_proprio
+      Formatters.moeda(retained_taxes.include?(:cofins) ? "0" : text("#{PIS_COFINS}/vCofins"))
+    end
+
+    def descricao_contribuicoes_retidas
+      description(:tp_ret_pis_cofins, text("#{PIS_COFINS}/tpRetPisCofins"))
+    end
 
     def mostrar_pis_cofins_proprio?
       date = text("#{DPS}/dCompet")
@@ -268,7 +351,9 @@ module Danfse
       value unless value.nil? || value.empty?
     end
 
-    def display(value) = value || "-"
+    def display(value)
+      value || "-"
+    end
 
     def description(field, code, threshold = nil)
       value = Tables.descricao(field, code, versao: @version)

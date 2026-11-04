@@ -4,7 +4,10 @@ module Danfse
   # NT 008 v1.02, table 2.4.5. Coordinates are centimeters from the page top.
   # Labels follow Annex I, including its capitalization and punctuation.
   module Layout
-    def self.cm(value) = value * 72.0 / 2.54
+    
+    def self.cm(value)
+      value * 72.0 / 2.54
+    end
 
     LEFT = 0.30
     WIDTH = 20.40

@@ -53,8 +53,13 @@ module Danfse
       calculate_heights
     end
 
-    def cm(value) = Layout.cm(value)
-    def top(value) = @pdf.bounds.top - cm(value)
+    def cm(value)
+      Layout.cm(value)
+    end
+    
+    def top(value)
+      @pdf.bounds.top - cm(value)
+    end
 
     def register_fonts
       bundled = {normal: FONT_DIR.join("LiberationSans-Regular.ttf").to_s,
