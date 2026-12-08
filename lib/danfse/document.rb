@@ -2,6 +2,7 @@
 
 require "prawn"
 require "rqrcode"
+require 'pry'
 
 module Danfse
   class Document
@@ -331,7 +332,7 @@ module Danfse
       end
       @y += @heights[:municipal]
     end
-
+    
     def draw_federal
       fields = Layout::FEDERAL
       fields = fields.slice(:title, :irrf, :cp_retida, :contribuicoes_retidas) unless @nfse.mostrar_pis_cofins_proprio?

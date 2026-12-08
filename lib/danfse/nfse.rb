@@ -251,20 +251,20 @@ module Danfse
 
     def contribuicoes_retidas
       taxes = retained_taxes
-      amount = sum(*{
-        csll: text("#{FEDERAL}/vRetCSLL"),
-        pis: text("#{PIS_COFINS}/vPis"),
-        cofins: text("#{PIS_COFINS}/vCofins")
-      }.filter_map { |tax, value| value if taxes.include?(tax) })
+      amount = show_retained_taxes? ? text("#{FEDERAL}/vRetCSLL") : sum(*{
+          csll: text("#{FEDERAL}/vRetCSLL"),
+          pis: text("#{PIS_COFINS}/vPis"),
+          cofins: text("#{PIS_COFINS}/vCofins")
+        }.filter_map { |tax, value| value if taxes.include?(tax) })
       Formatters.moeda(amount)
     end
 
     def pis_proprio
-      Formatters.moeda(retained_taxes.include?(:pis) ? "0" : text("#{PIS_COFINS}/vPis"))
+      Formatters.moeda((retained_taxes.include?(:pis) && !show_retained_taxes?) ? "0" : text("#{PIS_COFINS}/vPis"))
     end
 
     def cofins_proprio
-      Formatters.moeda(retained_taxes.include?(:cofins) ? "0" : text("#{PIS_COFINS}/vCofins"))
+      Formatters.moeda((retained_taxes.include?(:cofins) && !show_retained_taxes?) ? "0" : text("#{PIS_COFINS}/vCofins"))
     end
 
     def descricao_contribuicoes_retidas
@@ -422,13 +422,24 @@ module Danfse
     def retained_taxes
       code = text("#{PIS_COFINS}/tpRetPisCofins")
       return code == "1" ? %i[pis cofins csll] : %i[csll] if @version == "1.00"
+      @retained_taxe_code = code
 
       {
-        "0" => [], "1" => %i[pis cofins csll], "2" => %i[csll],
-        "3" => %i[pis cofins csll], "4" => %i[pis cofins],
-        "5" => %i[pis], "6" => %i[cofins], "7" => %i[cofins csll],
-        "8" => %i[csll], "9" => %i[pis csll]
+        "0" => [], 
+        "1" => %i[pis cofins csll], 
+        "2" => %i[csll],
+        "3" => %i[pis cofins csll], 
+        "4" => %i[pis cofins],
+        "5" => %i[pis], 
+        "6" => %i[cofins], 
+        "7" => %i[cofins csll],
+        "8" => %i[csll], 
+        "9" => %i[pis csll]
       }.fetch(code, %i[csll])
+    end
+
+    def show_retained_taxes?
+      @retained_taxe_code == "3"
     end
 
     def person(node, fallback = nil)
