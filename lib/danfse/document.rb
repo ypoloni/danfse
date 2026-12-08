@@ -2,7 +2,6 @@
 
 require "prawn"
 require "rqrcode"
-require 'pry'
 
 module Danfse
   class Document
